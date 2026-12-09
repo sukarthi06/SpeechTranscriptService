@@ -48,7 +48,7 @@ public class TranscriptService(HttpClient httpClient,
                 audioContent.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
 
                 content.Add(audioContent, "file", "audio.wav");
-                content.Add(new StringContent("whisper-1"), "model");
+                content.Add(new StringContent("whisper-1"), "model");//gpt-transcribe
                 content.Add(new StringContent("en"), "language");
                 content.Add(new StringContent("verbose_json"), "response_format");
                 content.Add(new StringContent("segment"), "timestamp_granularities[]");

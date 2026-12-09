@@ -1,5 +1,6 @@
 ﻿using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SpeechTranscriptService.Domain.Entities;
@@ -11,7 +12,7 @@ using System.Text.Json;
 namespace SpeechTranscriptService.Infra.Services;
 
 public sealed class AzureBlobTranscriptStorage(
-    BlobServiceClient blobServiceClient,
+    [FromKeyedServices(BlobEncryptionOptions.PhiClientKey)] BlobServiceClient blobServiceClient,
     IOptions<TranscriptStorageOptions> options,
     ILogger<AzureBlobTranscriptStorage> logger) : ITranscriptObjectStorage
 {
