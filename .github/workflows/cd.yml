@@ -141,7 +141,7 @@ jobs:
               "Otlp__Headers=secretref:otlp-headers" \
               --scale-rule-name transcript-queue \
               --scale-rule-type rabbitmq \
-              --scale-rule-metadata protocol=http mode=QueueLength value=1 queueName=chunkwavconversion.completed.speech-transcript-service \
+              --scale-rule-metadata protocol=http mode=QueueLength value=1 'queueName=[.]speech-transcript-service$' useRegex=true operation=sum \
               --scale-rule-auth host=rabbitmq-http-url
           echo "::notice title=Container App deployment completed::Azure accepted and completed the image update."
 

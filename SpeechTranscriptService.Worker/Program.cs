@@ -3,6 +3,7 @@ using Serilog.Sinks.OpenTelemetry;
 using SpeechTranscriptService.Application;
 using SpeechTranscriptService.Infra;
 using SpeechTranscriptService.Worker;
+using SpeechTranscriptService.Worker.Common;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -52,7 +53,16 @@ builder.Services.AddSerilog((services, loggerConfiguration) =>
 });
 #endregion
 
+builder.Services.AddOptions<ConsolidationWaitOptions>()
+    .Bind(builder.Configuration.GetSection(ConsolidationWaitOptions.SectionName))
+    .Validate(o => o.PollIntervalSeconds >= 1,
+        "TranscriptConsolidation:PollIntervalSeconds must be at least 1.")
+    .Validate(o => o.MaxWaitMinutes is >= 1 and <= 25,
+        "TranscriptConsolidation:MaxWaitMinutes must be between 1 and 25 (RabbitMQ acks time out at 30 minutes).")
+    .ValidateOnStart();
+
 builder.Services.AddHostedService<SpeechTranscriptWorker>();
+builder.Services.AddHostedService<TranscriptConsolidationWorker>();
 
 var host = builder.Build();
 host.Run();

@@ -35,6 +35,12 @@ public static class DependencyInjection
                 sp.GetRequiredService<ILogger<RabbitMqConsumer>>()
             ).GetAwaiter().GetResult());
 
+        services.AddSingleton<IRecordingCompletedConsumer>(sp =>
+            RabbitMqRecordingCompletedConsumer.CreateAsync(
+                sp.GetRequiredService<IConfiguration>(),
+                sp.GetRequiredService<ILogger<RabbitMqRecordingCompletedConsumer>>()
+            ).GetAwaiter().GetResult());
+
         services.AddSingleton<IMessagePublisher>(sp =>
             RabbitMqPublisher.CreateAsync(
                 sp.GetRequiredService<IConfiguration>(),

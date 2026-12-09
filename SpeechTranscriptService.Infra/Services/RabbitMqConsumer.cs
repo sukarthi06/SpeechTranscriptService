@@ -36,7 +36,7 @@ public class RabbitMqConsumer(
         var port = int.Parse(config["RabbitMQ:Port"] ?? "5672");
         var virtualHost = config["RabbitMQ:VirtualHost"];
         virtualHost = string.IsNullOrWhiteSpace(virtualHost) ? "/" : virtualHost;
-        var prefetchCount = ushort.Parse(config["RabbitMQ:PrefetchCount"] ?? "1");
+        var prefetchCount = ushort.Parse(config["RabbitMQ:ChunkTranscription:PrefetchCount"] ?? "1");
 
         try
         {
