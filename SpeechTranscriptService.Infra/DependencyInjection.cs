@@ -1,4 +1,5 @@
 ﻿using Azure.Identity;
+using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
 using Azure.Storage;
 using Azure.Storage.Blobs;
@@ -99,7 +100,7 @@ public static class DependencyInjection
             {
                 ClientSideEncryption = new ClientSideEncryptionOptions(ClientSideEncryptionVersion.V2_0)
                 {
-                    KeyEncryptionKey = new CryptographyClient(new Uri(encryption.KeyId), credential),
+                    KeyEncryptionKey = new CryptographyClient(ResolveVersionedKeyId(encryption.KeyId, credential), credential),
                     KeyResolver = new KeyResolver(credential),
                     KeyWrapAlgorithm = KeyWrapAlgorithm.RsaOaep256.ToString()
                 }
@@ -120,6 +121,16 @@ public static class DependencyInjection
     // Every other environment: always encrypts; BlobEncryption:Enabled is ignored even if present.
     private static bool IsEncryptionOn(BlobEncryptionOptions options, IHostEnvironment env)
         => env.IsEnvironment("Local") ? options.Enabled : true;
+
+
+    // Resolves the key's current version once at startup, so every blob records the exact
+    // versioned key id that wrapped its data key. Old blobs stay decryptable after rotation.
+    private static Uri ResolveVersionedKeyId(string keyId, DefaultAzureCredential credential)
+    {
+        var keyIdentifier = new KeyVaultKeyIdentifier(new Uri(keyId));
+        var keyClient = new KeyClient(keyIdentifier.VaultUri, credential);
+        return keyClient.GetKey(keyIdentifier.Name, keyIdentifier.Version).Value.Id;
+    }
 
     public static IServiceCollection AddObservability(
         this IServiceCollection services,
